@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repo Manager - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🔧 GitHub Repo Manager</h1>
+                <p>Automate repository setup with sensible defaults</p>
+                <div class="header-status">
+                    <span id="connection-status" class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Checking connection...</span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-button active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-button" data-tab="installations">Installations</button>
+            <button class="tab-button" data-tab="setup">Manual Setup</button>
+            <button class="tab-button" data-tab="settings">Settings</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card stats-card">
+                    <h3>📊 App Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <span class="stat-number" id="total-installations">-</span>
+                            <span class="stat-label">Installations</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="total-repositories">-</span>
+                            <span class="stat-label">Repositories</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="repos-configured">-</span>
+                            <span class="stat-label">Configured</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card app-info-card">
+                    <h3>🤖 App Information</h3>
+                    <div id="app-info" class="app-info">
+                        <p>Loading app information...</p>
+                    </div>
+                </div>
+
+                <div class="card recent-activity">
+                    <h3>📋 Recent Activity</h3>
+                    <div id="activity-log" class="activity-list">
+                        <p class="no-activity">No recent activity</p>
+                    </div>
+                </div>
+
+                <div class="card quick-actions">
+                    <h3>⚡ Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="refreshData()">
+                            🔄 Refresh Data
+                        </button>
+                        <button class="action-btn" onclick="testWebhook()">
+                            🧪 Test Webhook
+                        </button>
+                        <button class="action-btn" onclick="downloadLogs()">
+                            📥 Download Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Installations Tab -->
+        <div id="installations" class="tab-content">
+            <div class="section-header">
+                <h2>🔧 App Installations</h2>
+                <button class="refresh-btn" onclick="loadInstallations()">🔄 Refresh</button>
+            </div>
+
+            <div id="installations-list" class="installations-grid">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                    <p>Loading installations...</p>
+                </div>
+            </div>
+
+            <div class="install-prompt">
+                <h3>Install on New Organization/Repository</h3>
+                <p>Install the GitHub Repo Manager app on your organizations or personal repositories to enable automatic configuration.</p>
+                <a href="/install" class="install-btn" target="_blank">
+                    📱 Install GitHub App
+                </a>
+            </div>
+        </div>
+
+        <!-- Manual Setup Tab -->
+        <div id="setup" class="tab-content">
+            <div class="card setup-card">
+                <h2>🛠️ Manual Repository Setup</h2>
+                <p>Configure an existing repository with our standard settings.</p>
+
+                <form id="manual-setup-form" class="setup-form">
+                    <div class="form-group">
+                        <label for="installation-id">Installation ID:</label>
+                        <select id="installation-id" name="installationId" required>
+                            <option value="">Select an installation...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repo-owner">Repository Owner:</label>
+                        <input type="text" id="repo-owner" name="owner" placeholder="e.g., octocat" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repo-name">Repository Name:</label>
+                        <input type="text" id="repo-name" name="repo" placeholder="e.g., Hello-World" required>
+                    </div>
+
+                    <button type="submit" class="setup-btn">
+                        ⚙️ Setup Repository
+                    </button>
+                </form>
+
+                <div id="setup-result" class="setup-result"></div>
+            </div>
+
+            <div class="card setup-preview">
+                <h3>📋 What will be configured?</h3>
+                <ul class="feature-list">
+                    <li>✅ Branch protection for main branch</li>
+                    <li>✅ Pull request settings (title as commit message)</li>
+                    <li>✅ Disable squash and rebase merging</li>
+                    <li>✅ Repository rulesets for push protection</li>
+                    <li>✅ Staging and production environments</li>
+                    <li>✅ Default labels and issue templates</li>
+                    <li>✅ Basic CI workflow</li>
+                    <li>✅ Pull request template</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="card settings-card">
+                <h2>⚙️ Configuration Settings</h2>
+
+                <div class="settings-section">
+                    <h3>🔒 Branch Protection</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="require-pr-reviews" checked>
+                            Require pull request reviews
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="dismiss-stale-reviews" checked>
+                            Dismiss stale reviews
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            Required approving reviews:
+                            <select id="required-reviews">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🔀 Merge Settings</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox"</label> id="allow-squash-merge">
+                            Allow squash merging
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="allow-rebase-merge">
+                            Allow rebase merging
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="allow-merge-commit" checked>
+                            Allow merge commits
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="pr-title-as-commit" checked>
+                            Use PR title as commit message
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🌍 Environments</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="create-staging-env" checked>
+                            Create staging environment
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="create-production-env" checked>
+                            Create production environment
+                        </label>
+                    </div>
+                </div>
+
+                <button class="save-settings-btn" onclick="saveSettings()">
+                    💾 Save Settings
+                </button>
+            </div>
+
+            <div class="card webhook-info">
+                <h3>🔗 Webhook Information</h3>
+                <p><strong>Webhook URL:</strong></p>
+                <code id="webhook-url">Loading...</code>
+
+                <p><strong>Events subscribed to:</strong></p>
+                <ul class="webhook-events">
+                    <li>repository (created)</li>
+                    <li>installation (created, deleted)</li>
+                    <li>installation_repositories (added, removed)</li>
+                    <li>pull_request (opened)</li>
+                    <li>push</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="spinner large"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <span id="notification-text"></span>
+        <button class="notification-close" onclick="hideNotification()">×</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

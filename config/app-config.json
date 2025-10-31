@@ -1,0 +1,15 @@
+{
+  "app_id": "2211720",
+  "name": "pk-test-gh-app",
+  "created": "2025-10-31T11:43:42.961Z",
+  "settings": {
+    "default_branch": "main",
+    "require_pr_reviews": true,
+    "required_reviews": 1,
+    "allow_squash_merge": false,
+    "allow_rebase_merge": false,
+    "use_pr_title_as_commit": true,
+    "create_staging_env": true,
+    "create_production_env": true
+  }
+}
